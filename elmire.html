@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elmire — Elmire Mireli</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* ——— SPREAD : double-page façon livre ——— */
+    .book-spread {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      background: #BA403F;
+      position: relative;
+    }
+
+    .page {
+      flex: 1;
+      position: relative;
+      height: 100%;
+    }
+
+    /* Ombre de reliure au centre */
+    .page-left {
+      box-shadow: inset -18px 0 40px rgba(0,0,0,0.22);
+    }
+    .page-right {
+      box-shadow: inset 18px 0 40px rgba(0,0,0,0.18);
+    }
+
+    /* Ligne de reliure */
+    .spine {
+      width: 2px;
+      height: 100%;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0) 0%,
+        rgba(0,0,0,0.28) 20%,
+        rgba(0,0,0,0.32) 50%,
+        rgba(0,0,0,0.28) 80%,
+        rgba(0,0,0,0) 100%
+      );
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Petits points de reliure */
+    .spine::before,
+    .spine::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.25);
+    }
+    .spine::before { top: 30%; }
+    .spine::after  { top: 70%; }
+
+    /* ——— BIJOU ——— */
+    .jewelry-positioner {
+      position: absolute;
+      top: 53%;
+      left: 38%;
+      transform: translateY(-50%);
+      width: 11%;
+      z-index: 2;
+    }
+
+    .jewelry-anchor {
+      width: 100%;
+      cursor: grab;
+      transform-origin: 50% 0%;
+    }
+    .jewelry-anchor:active { cursor: grabbing; }
+
+    .jewelry-anchor img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ——— CLONE DE DRAG ——— */
+    .jewelry-drag-clone {
+      position: fixed;
+      pointer-events: none;
+      z-index: 200;
+      width: 36px;
+      opacity: 0.92;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.35));
+    }
+
+    /* ——— ZONE COU — invisible ——— */
+    .neck-zone {
+      position: absolute;
+      z-index: 3;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Hint drag */
+    .drag-hint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 8px;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeInHint 1s 2.5s forwards;
+      white-space: nowrap;
+    }
+
+    /* ——— MODÈLE ——— */
+    .model-wrap {
+      position: absolute;
+      bottom: 3vh;
+      right: 9%;
+      height: 80vh;
+      width: auto;
+      pointer-events: none;
+    }
+
+    .model {
+      height: 100%;
+      width: auto;
+      display: block;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 4px 14px rgba(0,0,0,0.28));
+    }
+
+    /* ——— ANIMATION PENDULE ——— */
+    @keyframes pendulum {
+      0%   { transform: rotate(0deg); }
+      20%  { transform: rotate(4deg); }
+      50%  { transform: rotate(-4deg); }
+      80%  { transform: rotate(3deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .jewelry-anchor.swaying {
+      animation: pendulum 1.8s ease-in-out infinite;
+    }
+
+    .jewelry-anchor.stopping {
+      animation: none;
+      transform: rotate(0deg);
+      transition: transform 0.6s ease-out;
+    }
+
+    /* ——— LOGO ——— */
+    .brand-name {
+      position: absolute;
+      top: 44px;
+      right: 52px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      user-select: none;
+    }
+
+    /* ——— SCROLL HINT ——— */
+    .scroll-hint {
+      position: absolute;
+      bottom: 36px;
+      right: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeInHint 1s 1.6s forwards;
+    }
+
+    @keyframes fadeInHint {
+      to { opacity: 1; }
+    }
+
+    .scroll-hint-text {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 8px;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      writing-mode: vertical-rl;
+    }
+
+    .scroll-hint-line {
+      width: 1px;
+      height: 36px;
+      background: rgba(255,255,255,0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .scroll-hint-line::after {
+      content: '';
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255,255,255,0.6);
+      animation: scanLine 1.8s ease-in-out infinite 2.4s;
+    }
+    @keyframes scanLine {
+      0%   { top: -100%; }
+      100% { top: 100%;  }
+    }
+
+    /* ——— PAGE PRODUIT OVERLAY ——— */
+    .product-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      pointer-events: none;
+    }
+
+    /* Voile sombre sur la page de gauche */
+    .overlay-backdrop {
+      flex: 1;
+      background: rgba(0,0,0,0);
+      transition: background 0.6s ease;
+      cursor: pointer;
+    }
+
+    /* Panneau produit — slide depuis la droite */
+    .product-panel {
+      width: 50vw;
+      height: 100vh;
+      background: #faf8f5;
+      transform: translateX(100%);
+      transition: transform 0.65s cubic-bezier(0.76, 0, 0.24, 1);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+    }
+
+    .product-overlay.open {
+      pointer-events: all;
+    }
+
+    .product-overlay.open .overlay-backdrop {
+      background: rgba(0,0,0,0.35);
+    }
+
+    .product-overlay.open .product-panel {
+      transform: translateX(0);
+      pointer-events: all;
+    }
+
+    /* Contenu du panneau */
+    .panel-inner {
+      padding: 56px 52px 56px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      flex: 1;
+    }
+
+    /* Bouton fermer */
+    .panel-close {
+      position: absolute;
+      top: 28px;
+      right: 32px;
+      width: 36px;
+      height: 36px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.4;
+      transition: opacity 0.2s;
+    }
+    .panel-close:hover { opacity: 1; }
+    .panel-close::before,
+    .panel-close::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 1px;
+      background: #1a1a1a;
+    }
+    .panel-close::before { transform: rotate(45deg); }
+    .panel-close::after  { transform: rotate(-45deg); }
+
+    /* Image produit */
+    .panel-image {
+      width: 80%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      background: #f2eeea;
+      margin-bottom: 28px;
+      align-self: center;
+    }
+
+    /* Badge */
+    .panel-badge {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #BA403F;
+      margin-bottom: 12px;
+    }
+
+    /* Nom produit */
+    .panel-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(28px, 3vw, 42px);
+      font-weight: 300;
+      color: #1a1a1a;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    /* Subtitle */
+    .panel-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      font-weight: 300;
+      font-style: italic;
+      color: #888;
+      margin-bottom: 28px;
+    }
+
+    /* Séparateur */
+    .panel-sep {
+      width: 32px;
+      height: 1px;
+      background: #d4c5b0;
+      margin-bottom: 28px;
+    }
+
+    /* Sélecteur matière */
+    .panel-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #aaa;
+      margin-bottom: 12px;
+    }
+
+    .material-options {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .material-btn {
+      flex: 1;
+      padding: 11px 8px;
+      border: 1px solid #ddd;
+      background: #fff;
+      cursor: pointer;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 14px;
+      font-weight: 300;
+      color: #555;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .material-btn:hover {
+      border-color: #BA403F;
+      color: #BA403F;
+    }
+
+    .material-btn.active {
+      border-color: #1a1a1a;
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    /* Prix */
+    .panel-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 300;
+      color: #1a1a1a;
+      margin-bottom: 24px;
+    }
+
+    /* Bouton achat */
+    .panel-buy {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      transition: background 0.2s;
+      margin-bottom: 12px;
+    }
+    .panel-buy:hover { background: #BA403F; }
+
+    /* ——— RESPONSIVE ——— */
+    @media (max-width: 640px) {
+      html, body { overflow: auto; }
+
+      .book-spread {
+        flex-direction: column;
+        height: 100svh;
+      }
+
+      .page-left  { flex: 1; box-shadow: inset 0 -12px 32px rgba(0,0,0,0.2); }
+      .page-right { display: none; }
+      .spine      { display: none; }
+
+      .jewelry-anchor {
+        width: 38%;
+        bottom: 20%;
+        left: 12%;
+      }
+
+      .brand-name { right: 24px; top: 28px; }
+      .scroll-hint { right: 24px; bottom: 24px; }
+
+      .product-panel { width: 100vw; }
+      .overlay-backdrop { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="book-spread">
+
+    <!-- PAGE GAUCHE — bijou + modèle -->
+    <div class="page page-left" id="pageLeft">
+      <div class="jewelry-positioner" id="jewelryPositioner">
+        <div class="jewelry-anchor" id="jewelry">
+          <img src="images/baguette-original.png" alt="Collier Elmire" draggable="false">
+        </div>
+      </div>
+      <!-- Zone de dépôt : cou du mannequin -->
+      <div class="neck-zone" id="neckZone"></div>
+      <div class="drag-hint">Glisser au cou du mannequin</div>
+      <div class="model-wrap">
+        <img class="model" src="images/elmire-model.png" alt="">
+      </div>
+    </div>
+
+    <!-- RELIURE -->
+    <div class="spine"></div>
+
+    <!-- PAGE DROITE — branding -->
+    <div class="page page-right">
+      <div class="brand-name">Elmire Mireli</div>
+      <div class="scroll-hint">
+        <span class="scroll-hint-text">Découvrir</span>
+        <span class="scroll-hint-line"></span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ——— PAGE PRODUIT ——— -->
+  <div class="product-overlay" id="productOverlay">
+    <div class="overlay-backdrop" id="overlayBackdrop"></div>
+    <div class="product-panel" id="productPanel">
+      <button class="panel-close" id="panelClose" aria-label="Fermer"></button>
+      <div class="panel-inner">
+        <img class="panel-image" src="images/baguette-original.png" alt="La Baguette">
+        <div class="panel-badge">Nouveauté</div>
+        <h1 class="panel-name">La Baguette</h1>
+        <p class="panel-subtitle">Un taillé émeraude serti d'étoiles roses</p>
+        <div class="panel-sep"></div>
+        <div class="panel-label">Matière</div>
+        <div class="material-options">
+          <button class="material-btn" data-material="steel" data-price="89 €" data-link="https://elmire-mireli.myshopify.com/cart/57979706048896:1">Acier doré</button>
+          <button class="material-btn active" data-material="silver" data-price="149 €" data-link="https://elmire-mireli.myshopify.com/cart/57979706016128:1">Argent 925</button>
+          <button class="material-btn" data-material="gold" data-price="249 €" data-link="https://elmire-mireli.myshopify.com/cart/57979705983360:1">Or jaune 18k</button>
+        </div>
+        <div class="panel-price" id="panelPrice">149 €</div>
+        <a class="panel-buy" id="panelBuy" href="https://elmire-mireli.myshopify.com/cart/57979706016128:1" target="_blank">Acheter</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ——— REFS ——— */
+    const jewelry    = document.getElementById('jewelry');
+    const positioner = document.getElementById('jewelryPositioner');
+    const neckZone   = document.getElementById('neckZone');
+    const pageLeft   = document.getElementById('pageLeft');
+    const overlay    = document.getElementById('productOverlay');
+    const backdrop   = document.getElementById('overlayBackdrop');
+    const closeBtn   = document.getElementById('panelClose');
+    const priceEl    = document.getElementById('panelPrice');
+    const buyEl      = document.getElementById('panelBuy');
+    const matBtns    = document.querySelectorAll('.material-btn');
+
+    /* ——— POSITION ZONE COU ——— */
+    /* Calculée dynamiquement selon la taille du viewport */
+    function positionNeckZone() {
+      const pl = pageLeft.getBoundingClientRect();
+      const size = pl.width * 0.09;
+      // Mannequin : right: 9% → centre horizontal ≈ 76% depuis gauche de page-left
+      // Cou : modèle 80vh bottom:3vh → top modèle = 17vh → cou ≈ 17vh + 8vh = 25vh ≈ 25% viewport
+      const cx = pl.width * 0.76;
+      const cy = pl.height * 0.30;
+      neckZone.style.width  = size + 'px';
+      neckZone.style.height = size + 'px';
+      neckZone.style.left   = (cx - size / 2) + 'px';
+      neckZone.style.top    = (cy - size / 2) + 'px';
+    }
+    positionNeckZone();
+    window.addEventListener('resize', positionNeckZone);
+
+    /* ——— PENDULE (hover quand pas en drag) ——— */
+    let hoverTimer = null;
+    let stopTimer  = null;
+    let isDragging = false;
+
+    jewelry.addEventListener('mouseenter', () => {
+      if (isDragging) return;
+      clearTimeout(stopTimer);
+      jewelry.classList.remove('stopping');
+      hoverTimer = setTimeout(() => jewelry.classList.add('swaying'), 80);
+    });
+
+    jewelry.addEventListener('mouseleave', () => {
+      if (isDragging) return;
+      clearTimeout(hoverTimer);
+      jewelry.classList.remove('swaying');
+      jewelry.classList.add('stopping');
+      stopTimer = setTimeout(() => jewelry.classList.remove('stopping'), 650);
+    });
+
+    /* ——— DRAG & DROP ——— */
+    let clone = null;
+    let offsetX = 0, offsetY = 0;
+    let dragStarted = false;
+    let mouseDownTime = 0;
+
+    jewelry.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      mouseDownTime = Date.now();
+      dragStarted = false;
+
+      const rect = jewelry.getBoundingClientRect();
+      offsetX = e.clientX - rect.left - rect.width  / 2;
+      offsetY = e.clientY - rect.top  - rect.height / 2;
+
+      function onMove(e) {
+        if (!dragStarted) {
+          // Déclenche le drag après 5px de mouvement
+          const dx = e.clientX - (rect.left + rect.width / 2 + offsetX);
+          const dy = e.clientY - (rect.top  + rect.height / 2 + offsetY);
+          if (Math.sqrt(dx*dx + dy*dy) < 5) return;
+          dragStarted = true;
+          isDragging = true;
+
+          // Masque bijou original, crée clone
+          jewelry.style.opacity = '0.3';
+          jewelry.classList.remove('swaying');
+
+          clone = document.createElement('img');
+          clone.src = 'images/baguette-original.png';
+          clone.className = 'jewelry-drag-clone';
+          clone.style.width = '36px';
+          clone.style.position = 'fixed';
+          clone.style.pointerEvents = 'none';
+          clone.style.zIndex = '200';
+          clone.style.opacity = '0.92';
+          clone.style.filter = 'drop-shadow(0 4px 12px rgba(0,0,0,0.35))';
+          document.body.appendChild(clone);
+
+          // zone cou invisible — pas de classe visible
+        }
+
+        if (!clone) return;
+
+        // Déplace le clone
+        clone.style.left = (e.clientX - clone.offsetWidth  / 2) + 'px';
+        clone.style.top  = (e.clientY - clone.offsetHeight / 2) + 'px';
+
+        // Détecte si dans la zone cou
+        if (isInNeckZone(e.clientX, e.clientY)) {
+        }
+      }
+
+      function onUp(e) {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+
+        if (!dragStarted) {
+          // Simple clic → ouvre le panneau
+          openPanel();
+          return;
+        }
+
+        isDragging = false;
+        // zone invisible — rien à cacher
+
+        if (isInNeckZone(e.clientX, e.clientY)) {
+          // Succès — animation de dépôt puis ouverture
+          if (clone) {
+            const nz = neckZone.getBoundingClientRect();
+            clone.style.transition = 'all 0.35s cubic-bezier(0.34,1.56,0.64,1)';
+            clone.style.left  = (nz.left + nz.width  / 2 - clone.offsetWidth  / 2) + 'px';
+            clone.style.top   = (nz.top  + nz.height / 2 - clone.offsetHeight / 2) + 'px';
+            clone.style.width = '20px';
+            clone.style.opacity = '0';
+            setTimeout(() => {
+              clone && clone.remove();
+              clone = null;
+              jewelry.style.opacity = '1';
+              openPanel();
+            }, 380);
+          }
+        } else {
+          // Retour à la position d'origine
+          if (clone) {
+            const orig = jewelry.getBoundingClientRect();
+            clone.style.transition = 'all 0.4s cubic-bezier(0.34,1.2,0.64,1)';
+            clone.style.left  = (orig.left + orig.width  / 2 - clone.offsetWidth  / 2) + 'px';
+            clone.style.top   = (orig.top  + orig.height / 2 - clone.offsetHeight / 2) + 'px';
+            clone.style.transform = 'scale(1)';
+            clone.style.opacity = '1';
+            setTimeout(() => {
+              clone && clone.remove();
+              clone = null;
+              jewelry.style.opacity = '1';
+            }, 420);
+          } else {
+            jewelry.style.opacity = '1';
+          }
+        }
+      }
+
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+
+    function isInNeckZone(cx, cy) {
+      const nz = neckZone.getBoundingClientRect();
+      const dx = cx - (nz.left + nz.width  / 2);
+      const dy = cy - (nz.top  + nz.height / 2);
+      return Math.sqrt(dx*dx + dy*dy) < nz.width / 2 * 1.3;
+    }
+
+    /* ——— OVERLAY PRODUIT ——— */
+    function openPanel()  { overlay.classList.add('open'); }
+    function closePanel() { overlay.classList.remove('open'); }
+
+    backdrop.addEventListener('click', closePanel);
+    closeBtn.addEventListener('click', closePanel);
+
+    /* Sélection matière */
+    matBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        matBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        priceEl.textContent = btn.dataset.price;
+        buyEl.href = btn.dataset.link;
+      });
+    });
+  </script>
+
+</body>
+</html>

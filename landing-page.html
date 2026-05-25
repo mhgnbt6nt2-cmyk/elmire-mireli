@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="page-title">Elmire Mireli</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Données produit — changer ce fichier pour chaque bijou -->
+  <script src="product-data.js"></script>
+
+  <style>
+    /* ============================================
+       RESET & VARIABLES
+    ============================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #EFEEEC;
+      --card:      #FFFFFF;
+      --text:      #111111;
+      --soft:      #999999;
+      --border:    #E0DFDD;
+      --f-title:   'Cormorant Garamond', serif;
+      --f-ui:      'Montserrat', sans-serif;
+      --speed:     0.25s;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--f-ui);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    a   { text-decoration: none; color: inherit; }
+    button { font-family: var(--f-ui); cursor: pointer; }
+
+
+    /* ============================================
+       NAVIGATION
+    ============================================ */
+    .nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 200;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-brand {
+      font-family: var(--f-title);
+      font-size: 17px;
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-links li + li::before {
+      content: '•';
+      color: var(--soft);
+      margin-right: 8px;
+      font-size: 7px;
+    }
+
+    .nav-links a {
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--soft);
+      transition: color var(--speed);
+    }
+    .nav-links a:hover { color: var(--text); }
+
+
+    /* ============================================
+       HERO — card unique, image en haut, contrôles en bas
+    ============================================ */
+    .hero {
+      padding-top: 60px;
+      min-height: calc(100vh - 60px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-bottom: 40px;
+    }
+
+    /* Card centrale */
+    .hero-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Zone image — occupe la majorité */
+    .hero-media {
+      position: relative;
+      background: var(--card);
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #main-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 48px 48px 24px;
+      transition: opacity 0.3s;
+    }
+
+    #main-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    /* Badge flottant sur l'image */
+    .product-badge {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--soft);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      background: var(--card);
+      display: none;
+    }
+
+    /* Miniatures en bas de l'image */
+    .thumb-strip {
+      position: absolute;
+      bottom: 16px;
+      left: 20px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .thumb {
+      width: 52px;
+      height: 52px;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: border-color var(--speed);
+      background: var(--bg);
+    }
+    .thumb img { object-fit: contain; padding: 4px; }
+    .thumb:hover  { border-color: #888; }
+    .thumb.active { border-color: var(--text); }
+
+    .thumb-play {
+      width: 100%; height: 100%;
+      background: #1A1A1A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,.65);
+      font-size: 12px;
+    }
+
+    /* Panneau bas — nom + sélecteur + prix + CTA */
+    .hero-panel {
+      padding: 28px 28px 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Nom + sous-titre */
+    .product-name {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .product-name-serif {
+      font-family: var(--f-title);
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      line-height: 1.08;
+      margin-bottom: 6px;
+    }
+
+    .product-subtitle {
+      font-size: 11px;
+      font-weight: 300;
+      color: var(--soft);
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .rule { height: 1px; background: var(--border); margin: 0 0 20px; }
+
+    /* Sélecteur matière */
+    .selector-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 12px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 20px;
+    }
+
+    .pill {
+      padding: 9px 18px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: transparent;
+      font-family: var(--f-ui);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--soft);
+      transition: all var(--speed);
+    }
+    .pill:hover  { border-color: var(--text); color: var(--text); }
+    .pill.active { background: var(--text); border-color: var(--text); color: var(--card); }
+
+    /* Prix + sélection */
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .price-amount {
+      font-family: var(--f-title);
+      font-size: 32px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      line-height: 1;
+      transition: opacity 0.18s;
+    }
+
+    .selection-text {
+      font-size: 9px;
+      font-weight: 400;
+      color: var(--soft);
+      letter-spacing: 0.06em;
+    }
+
+    /* Boutons CTA */
+    .btn-purchase {
+      display: block;
+      width: 100%;
+      background: var(--text);
+      color: var(--card);
+      font-family: var(--f-ui);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 18px;
+      border: none;
+      margin-bottom: 8px;
+      transition: opacity var(--speed);
+    }
+    .btn-purchase:hover { opacity: 0.72; }
+
+    .btn-reserve {
+      display: block;
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--f-ui);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 13px;
+      border: 1px solid var(--border);
+      transition: border-color var(--speed);
+    }
+    .btn-reserve:hover { border-color: var(--text); }
+
+    /* Mini réassurance — sous la card */
+    .mini-trust {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 20px 0 0;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--soft);
+    }
+
+    .trust-item svg {
+      width: 12px;
+      height: 12px;
+      stroke: var(--soft);
+      flex-shrink: 0;
+    }
+
+    /* Desktop — on élargit la card et on ajoute de l'espace */
+    @media (min-width: 768px) {
+      .hero {
+        padding: 80px 40px 60px;
+      }
+      .hero-card {
+        max-width: 520px;
+        box-shadow: 0 2px 40px rgba(0,0,0,0.06);
+      }
+      #main-image {
+        padding: 60px 60px 28px;
+      }
+    }
+
+
+    /* ============================================
+       SCROLL REVEAL
+    ============================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+
+    /* ============================================
+       STORYTELLING
+    ============================================ */
+    .storytelling {
+      padding: 100px 48px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+    }
+
+    .story-grid {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .story-img-wrap {
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .story-img-wrap img { object-fit: contain; padding: 32px; }
+
+    .story-tag {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 22px;
+    }
+
+    .story-quote {
+      font-family: var(--f-title);
+      font-style: italic;
+      font-size: clamp(18px, 1.8vw, 24px);
+      font-weight: 300;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 36px;
+    }
+
+    .story-blocks { display: flex; flex-direction: column; gap: 0; }
+
+    .story-block {
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+    }
+    .story-block:last-child { border-bottom: 1px solid var(--border); }
+
+    .story-block-title {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 7px;
+    }
+
+    .story-block-text {
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1.78;
+    }
+
+
+    /* ============================================
+       DÉTAILS TECHNIQUES
+    ============================================ */
+    .details-section {
+      padding: 90px 48px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+
+    .details-inner { max-width: 740px; margin: 0 auto; }
+
+    .sec-header { margin-bottom: 48px; }
+
+    .sec-tag {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 8px;
+    }
+
+    .sec-title {
+      font-family: var(--f-title);
+      font-size: clamp(26px, 2.8vw, 40px);
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .accordion { border-top: 1px solid var(--border); }
+
+    .acc-item { border-bottom: 1px solid var(--border); }
+
+    .acc-trigger {
+      width: 100%;
+      padding: 20px 0;
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .acc-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .acc-icon {
+      width: 16px;
+      height: 16px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .acc-icon::before, .acc-icon::after {
+      content: '';
+      position: absolute;
+      background: var(--text);
+    }
+    .acc-icon::before { width: 100%; height: 1px; top: 50%; transform: translateY(-50%); }
+    .acc-icon::after  { width: 1px; height: 100%; left: 50%; transform: translateX(-50%); transition: opacity .25s, transform .25s; }
+    .acc-item.open .acc-icon::after { opacity: 0; transform: translateX(-50%) rotate(90deg); }
+
+    .acc-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+    .acc-body-inner { padding-bottom: 24px; }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 40px;
+    }
+
+    .detail-key {
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--soft);
+      margin-bottom: 4px;
+    }
+
+    .detail-val {
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+
+    /* ============================================
+       RÉASSURANCE
+    ============================================ */
+    .reassurance {
+      padding: 60px 48px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .reassurance-grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 24px;
+      text-align: center;
+    }
+
+    .r-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+    .r-item svg { width: 26px; height: 26px; stroke: var(--text); opacity: 0.45; }
+
+    .r-title {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .r-text {
+      font-size: 10px;
+      font-weight: 300;
+      color: var(--soft);
+      line-height: 1.6;
+    }
+
+
+    /* ============================================
+       FOOTER
+    ============================================ */
+    .footer {
+      padding: 30px 40px;
+      background: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .footer-brand {
+      font-family: var(--f-title);
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--card);
+    }
+
+    .footer-copy {
+      font-size: 9px;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.32);
+    }
+
+
+    /* ============================================
+       RESPONSIVE — tablette
+    ============================================ */
+    @media (max-width: 1024px) {
+      .hero { grid-template-columns: 1fr; }
+
+      .hero-media {
+        position: relative;
+        top: auto;
+        height: 68vw;
+        min-height: 280px;
+      }
+
+      .hero-info { padding: 40px 32px; }
+
+      .story-grid { grid-template-columns: 1fr; gap: 40px; }
+      .story-img-wrap { aspect-ratio: 16/9; max-height: 360px; }
+
+      .reassurance-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* ============================================
+       RESPONSIVE — mobile
+    ============================================ */
+    @media (max-width: 640px) {
+      .nav { padding: 0 20px; }
+      .nav-links { display: none; }
+
+      .hero-media { height: 82vw; }
+      .hero-info { padding: 32px 20px; }
+
+      #main-image { padding: 32px; }
+
+      .thumb-strip { left: 14px; bottom: 14px; }
+      .thumb { width: 52px; height: 52px; }
+
+      .storytelling { padding: 64px 20px; }
+      .details-section { padding: 64px 20px; }
+      .reassurance { padding: 48px 20px; }
+
+      .details-grid { grid-template-columns: 1fr; }
+      .reassurance-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .footer { flex-direction: column; text-align: center; padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       NAVIGATION
+  =========================================== -->
+  <nav class="nav">
+    <div class="nav-brand" id="nav-brand">Elmire Mireli</div>
+    <ul class="nav-links">
+      <li><a href="#">Collections</a></li>
+      <li><a href="#">À propos</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+
+
+  <!-- ==========================================
+       HERO
+  =========================================== -->
+  <section class="hero">
+
+    <!-- Colonne image -->
+    <div class="hero-media">
+      <div class="media-inner">
+        <img id="main-image" src="" alt="Bijou">
+        <video id="main-video" autoplay loop muted playsinline></video>
+      </div>
+      <div class="thumb-strip" id="thumb-strip"></div>
+    </div>
+
+    <!-- Colonne info -->
+    <div class="hero-info">
+
+      <span class="product-badge" id="product-badge" style="display:none"></span>
+
+      <h1 class="product-name" id="product-name"></h1>
+      <p  class="product-subtitle" id="product-subtitle"></p>
+
+      <div class="rule"></div>
+
+      <p class="selector-label">Choisissez votre matière</p>
+      <div class="pills" id="material-pills"></div>
+
+      <div class="price-wrap">
+        <div class="selection-text" id="selection-text"></div>
+        <div class="price-amount"   id="price-amount"></div>
+      </div>
+
+      <a href="#" id="btn-purchase" class="btn-purchase">ACHETER</a>
+      <a href="#" id="btn-reserve"  class="btn-reserve">RÉSERVER — PAIEMENT DIFFÉRÉ</a>
+
+      <div class="mini-trust">
+        <span class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="1" y="3" width="15" height="13"/>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/>
+            <circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+          Livraison suivie
+        </span>
+        <span class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="1" y="4" width="22" height="16" rx="2"/>
+            <line x1="1" y1="10" x2="23" y2="10"/>
+          </svg>
+          Paiement sécurisé
+        </span>
+        <span class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          Retours 14 jours
+        </span>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ==========================================
+       STORYTELLING
+  =========================================== -->
+  <section class="storytelling reveal">
+    <div class="story-grid">
+      <div class="story-img-wrap">
+        <img id="story-image" src="" alt="Bijou — détail">
+      </div>
+      <div class="story-content">
+        <p class="story-tag">Histoire</p>
+        <p class="story-quote" id="story-quote"></p>
+        <div class="story-blocks" id="story-blocks"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ==========================================
+       DÉTAILS TECHNIQUES
+  =========================================== -->
+  <section class="details-section reveal">
+    <div class="details-inner">
+      <div class="sec-header">
+        <p class="sec-tag">Transparence</p>
+        <h2 class="sec-title">Tout sur ce bijou</h2>
+      </div>
+      <div class="accordion" id="accordion"></div>
+    </div>
+  </section>
+
+
+  <!-- ==========================================
+       RÉASSURANCE
+  =========================================== -->
+  <section class="reassurance reveal">
+    <div class="reassurance-grid">
+
+      <div class="r-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="4" width="22" height="16" rx="2"/>
+          <line x1="1" y1="10" x2="23" y2="10"/>
+        </svg>
+        <div class="r-title">Paiement sécurisé</div>
+        <div class="r-text">Visa, Mastercard<br>SSL 256 bits</div>
+      </div>
+
+      <div class="r-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="3" width="15" height="13"/>
+          <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+          <circle cx="5.5" cy="18.5" r="2.5"/>
+          <circle cx="18.5" cy="18.5" r="2.5"/>
+        </svg>
+        <div class="r-title">Livraison suivie</div>
+        <div class="r-text">Colissimo<br>3–5 jours ouvrés</div>
+      </div>
+
+      <div class="r-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <div class="r-title">Fabrication soignée</div>
+        <div class="r-text">Contrôle qualité<br>sur chaque pièce</div>
+      </div>
+
+      <div class="r-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+        </svg>
+        <div class="r-title">Assistance 7j/7</div>
+        <div class="r-text">Réponse<br>sous 24h</div>
+      </div>
+
+      <div class="r-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        <div class="r-title">Retours 14 jours</div>
+        <div class="r-text">Retour gratuit<br>bijou non porté</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ==========================================
+       FOOTER
+  =========================================== -->
+  <footer class="footer">
+    <div class="footer-brand" id="footer-brand">Elmire Mireli</div>
+    <div class="footer-copy">© 2025 — Bijouterie artisanale, France</div>
+  </footer>
+
+
+  <!-- ==========================================
+       JAVASCRIPT — Injection des données produit
+  =========================================== -->
+  <script>
+    /* ------------------------------------------
+       État global
+    ------------------------------------------ */
+    let selectedMaterial = null;
+
+
+    /* ------------------------------------------
+       INIT
+    ------------------------------------------ */
+    function init() {
+      if (typeof product === 'undefined') {
+        console.error('[Template] product-data.js introuvable.');
+        return;
+      }
+
+      document.getElementById('page-title').textContent = product.name + ' — Elmire Mireli';
+
+      const badge = document.getElementById('product-badge');
+      if (product.badge) {
+        badge.textContent     = product.badge;
+        badge.style.display   = 'inline-block';
+      }
+
+      document.getElementById('product-name').textContent     = product.name;
+      document.getElementById('product-subtitle').textContent = product.subtitle;
+
+      buildGallery();
+      buildMaterialSelector();
+      buildStorytelling();
+      buildAccordion();
+      initScrollReveal();
+    }
+
+
+    /* ------------------------------------------
+       GALERIE
+    ------------------------------------------ */
+    function buildGallery() {
+      const strip   = document.getElementById('thumb-strip');
+      const mainImg = document.getElementById('main-image');
+      const mainVid = document.getElementById('main-video');
+
+      if (product.images && product.images.length > 0) {
+        mainImg.src = product.images[0];
+        mainImg.alt = product.name;
+      }
+
+      (product.images || []).forEach((src, i) => {
+        const thumb = document.createElement('div');
+        thumb.className = 'thumb' + (i === 0 ? ' active' : '');
+        const img = document.createElement('img');
+        img.src = src; img.alt = '';
+        thumb.appendChild(img);
+        thumb.addEventListener('click', () => {
+          mainVid.style.display = 'none';
+          mainImg.style.opacity = '0';
+          setTimeout(() => { mainImg.src = src; mainImg.style.opacity = '1'; }, 200);
+          document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+          thumb.classList.add('active');
+        });
+        strip.appendChild(thumb);
+      });
+
+      (product.videos || []).forEach((src, i) => {
+        const thumb = document.createElement('div');
+        thumb.className = 'thumb';
+        const inner = document.createElement('div');
+        inner.className = 'thumb-play';
+        inner.textContent = '▶';
+        thumb.appendChild(inner);
+        thumb.addEventListener('click', () => {
+          mainVid.src = src;
+          mainVid.style.display = 'block';
+          mainVid.play();
+          document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+          thumb.classList.add('active');
+        });
+        strip.appendChild(thumb);
+        if (i === 0) mainVid.src = src;
+      });
+    }
+
+
+    /* ------------------------------------------
+       SÉLECTEUR DE MATIÈRE
+    ------------------------------------------ */
+    function buildMaterialSelector() {
+      const container = document.getElementById('material-pills');
+      const keys      = Object.keys(product.materials);
+
+      keys.forEach((key, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'pill' + (i === 0 ? ' active' : '');
+        btn.textContent = product.materials[key];
+        btn.addEventListener('click', () => selectMaterial(key, btn));
+        container.appendChild(btn);
+      });
+
+      selectMaterial(keys[0], container.querySelector('.pill'));
+    }
+
+    function selectMaterial(key, btn) {
+      selectedMaterial = key;
+
+      document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.getElementById('selection-text').textContent =
+        'Votre sélection — ' + (product.materials[key] || '');
+
+      const priceEl = document.getElementById('price-amount');
+      priceEl.style.opacity = '0';
+      setTimeout(() => {
+        priceEl.textContent   = product.price[key] || '—';
+        priceEl.style.opacity = '1';
+      }, 150);
+
+      const links = product.checkoutLinks || {};
+      document.getElementById('btn-purchase').href = links[key] || '#';
+      document.getElementById('btn-reserve').href  = links[key] || '#';
+
+      if (product.materialImages && product.materialImages[key]) {
+        const mainImg = document.getElementById('main-image');
+        mainImg.style.opacity = '0';
+        setTimeout(() => {
+          mainImg.src           = product.materialImages[key];
+          mainImg.style.opacity = '1';
+        }, 200);
+      }
+    }
+
+
+    /* ------------------------------------------
+       STORYTELLING
+    ------------------------------------------ */
+    function buildStorytelling() {
+      const imgs     = product.images || [];
+      const storyImg = document.getElementById('story-image');
+      storyImg.src   = imgs.length > 1 ? imgs[1] : (imgs[0] || '');
+      storyImg.alt   = product.name;
+
+      const quote = (product.story || {}).quote || '';
+      document.getElementById('story-quote').textContent =
+        quote ? '\u201C' + quote + '\u201D' : '';
+
+      const container = document.getElementById('story-blocks');
+      ((product.story || {}).blocks || []).forEach(block => {
+        const div = document.createElement('div');
+        div.className = 'story-block';
+        div.innerHTML = `<div class="story-block-title">${block.title}</div>
+                         <div class="story-block-text">${block.text}</div>`;
+        container.appendChild(div);
+      });
+    }
+
+
+    /* ------------------------------------------
+       ACCORDÉON DÉTAILS
+    ------------------------------------------ */
+    function buildAccordion() {
+      const accordion = document.getElementById('accordion');
+      const d         = product.details || {};
+
+      const sections = [
+        {
+          label: 'Caractéristiques',
+          rows: [
+            { key: 'Matière',     val: () => (product.materials || {})[selectedMaterial] || '—' },
+            { key: 'Dimensions',  val: () => d.dimensions  || '—' },
+            { key: 'Poids',       val: () => d.weight      || '—' },
+            { key: 'Finition',    val: () => d.finish      || '—' },
+          ]
+        },
+        {
+          label: 'Fabrication & Entretien',
+          rows: [
+            { key: 'Fabrication', val: () => d.fabrication || '—' },
+            { key: 'Entretien',   val: () => d.care        || '—' },
+          ]
+        },
+        {
+          label: 'Livraison & Retours',
+          rows: [
+            { key: 'Livraison',   val: () => d.shipping    || '—' },
+            { key: 'Retours',     val: () => d.returns     || '—' },
+          ]
+        }
+      ];
+
+      sections.forEach((section, i) => {
+        const item = document.createElement('div');
+        item.className = 'acc-item' + (i === 0 ? ' open' : '');
+
+        const rowsHtml = section.rows.map(r =>
+          `<div>
+             <div class="detail-key">${r.key}</div>
+             <div class="detail-val">${r.val()}</div>
+           </div>`
+        ).join('');
+
+        item.innerHTML = `
+          <button class="acc-trigger">
+            <span class="acc-label">${section.label}</span>
+            <span class="acc-icon"></span>
+          </button>
+          <div class="acc-body">
+            <div class="acc-body-inner">
+              <div class="details-grid">${rowsHtml}</div>
+            </div>
+          </div>`;
+
+        const trigger = item.querySelector('.acc-trigger');
+        const body    = item.querySelector('.acc-body');
+        if (i === 0) body.style.maxHeight = '500px';
+
+        trigger.addEventListener('click', () => {
+          const wasOpen = item.classList.contains('open');
+
+          accordion.querySelectorAll('.acc-item').forEach(it => {
+            it.classList.remove('open');
+            it.querySelector('.acc-body').style.maxHeight = '0';
+          });
+
+          if (!wasOpen) {
+            item.classList.add('open');
+            body.style.maxHeight = body.scrollHeight + 'px';
+          }
+        });
+
+        accordion.appendChild(item);
+      });
+    }
+
+
+    /* ------------------------------------------
+       SCROLL REVEAL
+    ------------------------------------------ */
+    function initScrollReveal() {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+
+    /* ------------------------------------------
+       LANCEMENT
+    ------------------------------------------ */
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+
+</body>
+</html>

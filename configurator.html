@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Baguette — Elmire Mireli</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       RESET
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #f0efed;
+      --white:    #ffffff;
+      --black:    #111111;
+      --gray:     #aaaaaa;
+      --border:   #d8d6d3;
+      --f-brand:  'Cormorant Garamond', serif;
+      --f-ui:     'Montserrat', sans-serif;
+      --speed:    0.2s;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: var(--f-ui);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 28px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-family: var(--f-brand);
+      font-style: italic;
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--black);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    /* Steps navigation */
+    .steps-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      font-family: var(--f-ui);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gray);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 3px 0;
+      transition: color var(--speed);
+      white-space: nowrap;
+    }
+    .step-btn:hover  { color: #777; }
+    .step-btn.active { color: var(--black); font-weight: 600; }
+
+    .step-sep {
+      color: var(--border);
+      font-size: 11px;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Close link */
+    .nav-close {
+      font-family: var(--f-ui);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gray);
+      text-decoration: none;
+      text-align: right;
+      transition: color var(--speed);
+    }
+    .nav-close:hover { color: var(--black); }
+
+
+    /* ============================================================
+       STAGE — product image
+    ============================================================ */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      position: relative;
+    }
+
+    #product-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 24px 48px rgba(0,0,0,0.13));
+      transition: opacity var(--speed) ease, transform var(--speed) ease;
+      display: block;
+    }
+
+    #product-img.fade {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+
+
+    /* ============================================================
+       BOTTOM PANEL
+    ============================================================ */
+    .panel {
+      flex-shrink: 0;
+      background: var(--white);
+      padding: 22px 28px 28px;
+    }
+
+    /* Animate content in/out */
+    .panel-inner {
+      transition: opacity var(--speed);
+    }
+    .panel-inner.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Step label */
+    .step-label {
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: var(--gray);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    /* Option pills */
+    .options {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .opt-btn {
+      font-family: var(--f-ui);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 10px 20px;
+      border-radius: 100px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--gray);
+      cursor: pointer;
+      transition: border-color var(--speed), color var(--speed), background var(--speed);
+      white-space: nowrap;
+    }
+    .opt-btn:hover  { border-color: #999; color: #555; }
+    .opt-btn.active {
+      background: var(--white);
+      border-color: var(--black);
+      color: var(--black);
+      font-weight: 600;
+    }
+
+    /* Back + Next row */
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .btn-back {
+      font-family: var(--f-ui);
+      font-size: 20px;
+      line-height: 1;
+      color: var(--gray);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      transition: color var(--speed);
+    }
+    .btn-back:hover   { color: var(--black); }
+    .btn-back:disabled { opacity: 0.2; cursor: default; }
+
+    .btn-next {
+      font-family: var(--f-ui);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--black);
+      color: var(--white);
+      border: none;
+      padding: 15px 52px;
+      cursor: pointer;
+      transition: opacity var(--speed);
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-next:hover { opacity: 0.75; }
+
+    /* Price summary */
+    .price-summary {
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: 0.07em;
+      color: var(--gray);
+      text-align: center;
+    }
+
+    /* ============================================================
+       SUMMARY STEP
+    ============================================================ */
+    .summary-wrap {
+      text-align: center;
+    }
+
+    .summary-name {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--black);
+      margin-bottom: 8px;
+    }
+
+    .summary-desc {
+      font-size: 11px;
+      font-weight: 300;
+      color: #888;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .summary-price {
+      font-family: var(--f-brand);
+      font-style: italic;
+      font-size: 30px;
+      font-weight: 400;
+      color: var(--black);
+      margin-bottom: 16px;
+    }
+
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (min-width: 540px) {
+      header     { padding: 0 40px; height: 62px; }
+      .brand     { font-size: 28px; }
+      .step-btn  { font-size: 10px; letter-spacing: 0.17em; }
+      .panel     { padding: 26px 40px 34px; }
+      .step-label { font-size: 12px; margin-bottom: 16px; }
+      .opt-btn   { font-size: 10px; padding: 11px 24px; }
+      .btn-next  { padding: 16px 60px; }
+    }
+
+    @media (max-width: 380px) {
+      .brand     { font-size: 19px; }
+      .step-btn  { font-size: 7.5px; letter-spacing: 0.11em; }
+      .opt-btn   { font-size: 8px; padding: 9px 14px; }
+      .step-sep  { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand" id="brand-name">[Brand Name]</div>
+
+    <nav class="steps-nav" id="steps-nav">
+      <!-- Rendered by JS -->
+    </nav>
+
+    <a class="nav-close" href="#" id="close-btn">CLOSE</a>
+  </header>
+
+
+  <!-- PRODUCT IMAGE -->
+  <main class="stage">
+    <img id="product-img" src="./product.png" alt="[YOUR PRODUCT NAME]">
+  </main>
+
+
+  <!-- BOTTOM PANEL -->
+  <div class="panel">
+    <div class="panel-inner" id="panel-inner">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+
+  <script>
+    /* ============================================================
+       ★ CONFIGURATION — adapt to your product
+    ============================================================ */
+    const CONFIG = {
+      brand:       'Elmire Mireli',
+      productName: 'La Baguette',
+      basePrice:   89,          // prix de base (acier doré)
+      currency:    '€',
+      checkoutUrl: 'https://elmire-mireli.myshopify.com/cart/57979706048896:1',
+
+      steps: [
+        {
+          id:       'material',
+          navLabel: 'MATIÈRE',
+          question: 'Choisissez votre matière',
+          options: [
+            { id: 'steel',  label: 'Acier doré',   priceAdd: 0,    img: './images/baguette-face.jpg' },
+            { id: 'silver', label: 'Argent 925',    priceAdd: +60,  img: './images/baguette-face.jpg' },
+            { id: 'gold',   label: 'Or jaune 18k',  priceAdd: +160, img: './images/baguette-face.jpg' },
+          ]
+        },
+        {
+          id:       'taille',
+          navLabel: 'TAILLE',
+          question: 'Choisissez votre taille',
+          options: [
+            { id: '48', label: '48', priceAdd: 0, img: './images/baguette-face.jpg' },
+            { id: '50', label: '50', priceAdd: 0, img: './images/baguette-face.jpg' },
+            { id: '52', label: '52', priceAdd: 0, img: './images/baguette-face.jpg' },
+            { id: '54', label: '54', priceAdd: 0, img: './images/baguette-face.jpg' },
+            { id: '56', label: '56', priceAdd: 0, img: './images/baguette-face.jpg' },
+            { id: '58', label: '58', priceAdd: 0, img: './images/baguette-face.jpg' },
+            { id: '60', label: '60', priceAdd: 0, img: './images/baguette-face.jpg' },
+            { id: '62', label: '62', priceAdd: 0, img: './images/baguette-face.jpg' },
+          ]
+        },
+        {
+          id:       'gravure',
+          navLabel: 'GRAVURE',
+          question: 'Ajouter une gravure ?',
+          options: [
+            { id: 'none', label: 'Sans gravure', priceAdd: 0,   img: './images/baguette-face.jpg' },
+            { id: 'yes',  label: 'Avec gravure', priceAdd: +25, img: './images/baguette-face.jpg' },
+          ]
+        }
+      ],
+
+      // Liens d'achat par matière (mis à jour dynamiquement)
+      checkoutLinks: {
+        steel:  'https://elmire-mireli.myshopify.com/cart/57979706048896:1',
+        silver: 'https://elmire-mireli.myshopify.com/cart/57979706016128:1',
+        gold:   'https://elmire-mireli.myshopify.com/cart/57979705983360:1',
+      }
+    };
+    /* ============================================================ */
+
+
+    /* --------------------------------------------------------
+       STATE
+    -------------------------------------------------------- */
+    let step = 0;                              // current step index (>= steps.length = summary)
+    const sel = {};                            // { stepId: optionId }
+    CONFIG.steps.forEach(s => { sel[s.id] = s.options[0].id; }); // default: first option
+
+
+    /* --------------------------------------------------------
+       HELPERS
+    -------------------------------------------------------- */
+    function getOpt(stepId, optId) {
+      const s = CONFIG.steps.find(s => s.id === stepId);
+      return s ? s.options.find(o => o.id === optId) : null;
+    }
+
+    function calcTotal() {
+      return CONFIG.steps.reduce((acc, s) => {
+        const o = getOpt(s.id, sel[s.id]);
+        return acc + (o ? o.priceAdd : 0);
+      }, CONFIG.basePrice);
+    }
+
+    function fmtPrice(n) {
+      return CONFIG.currency + '\u202f' + n.toLocaleString('fr-FR');
+    }
+
+    function isSummary() { return step >= CONFIG.steps.length; }
+
+
+    /* --------------------------------------------------------
+       RENDER NAV
+    -------------------------------------------------------- */
+    function renderNav() {
+      const nav = document.getElementById('steps-nav');
+      nav.innerHTML = '';
+      CONFIG.steps.forEach((s, i) => {
+        if (i > 0) {
+          const sep = document.createElement('span');
+          sep.className   = 'step-sep';
+          sep.textContent = '·';
+          nav.appendChild(sep);
+        }
+        const btn = document.createElement('button');
+        btn.className   = 'step-btn' + (i === step && !isSummary() ? ' active' : '');
+        btn.textContent = s.navLabel;
+        btn.onclick     = () => goTo(i);
+        nav.appendChild(btn);
+      });
+    }
+
+
+    /* --------------------------------------------------------
+       RENDER PANEL
+    -------------------------------------------------------- */
+    function renderPanel() {
+      const inner = document.getElementById('panel-inner');
+      inner.classList.add('hidden');
+
+      setTimeout(() => {
+        inner.innerHTML = isSummary() ? buildSummary() : buildStep();
+        inner.classList.remove('hidden');
+      }, 180);
+    }
+
+    function buildStep() {
+      const s        = CONFIG.steps[step];
+      const isLast   = step === CONFIG.steps.length - 1;
+      const btnLabel = isLast ? 'PURCHASE' : 'NEXT';
+
+      const pills = s.options.map(o => {
+        const active = sel[s.id] === o.id;
+        return `<button class="opt-btn${active ? ' active' : ''}"
+                  onclick="pick('${s.id}','${o.id}',this)">
+                  ${o.label}
+                </button>`;
+      }).join('');
+
+      return `
+        <p class="step-label">${s.question}</p>
+        <div class="options">${pills}</div>
+        <div class="actions">
+          <button class="btn-back" onclick="goBack()" ${step === 0 ? 'disabled' : ''}>&#8249;</button>
+          <button class="btn-next" onclick="goNext()">${btnLabel}</button>
+        </div>
+        <p class="price-summary">Votre sélection : à partir de ${fmtPrice(calcTotal())}</p>`;
+    }
+
+    function buildSummary() {
+      const lines = CONFIG.steps.map(s => {
+        const o = getOpt(s.id, sel[s.id]);
+        return o ? o.label : '—';
+      }).join(' · ');
+
+      // Lien d'achat dynamique selon la matière sélectionnée
+      const matId      = sel['material'];
+      const buyUrl     = (CONFIG.checkoutLinks && CONFIG.checkoutLinks[matId])
+                         || CONFIG.checkoutUrl;
+
+      return `
+        <div class="summary-wrap">
+          <div class="summary-name">${CONFIG.productName}</div>
+          <div class="summary-desc">${lines}</div>
+          <div class="summary-price">${fmtPrice(calcTotal())}</div>
+          <div class="actions">
+            <button class="btn-back" onclick="goBack()">&#8249;</button>
+            <a class="btn-next" href="${buyUrl}">ACHETER</a>
+          </div>
+        </div>`;
+    }
+
+
+    /* --------------------------------------------------------
+       INTERACTIONS
+    -------------------------------------------------------- */
+    function pick(stepId, optId, btn) {
+      sel[stepId] = optId;
+
+      // update pills
+      btn.closest('.options').querySelectorAll('.opt-btn')
+        .forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      // update price text
+      const ps = document.querySelector('.price-summary');
+      if (ps) ps.textContent = 'Your current selection: from ' + fmtPrice(calcTotal());
+
+      // swap image
+      const opt = getOpt(stepId, optId);
+      if (opt && opt.img) swapImage(opt.img);
+    }
+
+    function swapImage(src) {
+      const img = document.getElementById('product-img');
+      if (img.src.endsWith(src)) return;
+      img.classList.add('fade');
+      setTimeout(() => {
+        img.src = src;
+        img.classList.remove('fade');
+      }, 200);
+    }
+
+    function goNext() {
+      step++;
+      renderNav();
+      renderPanel();
+    }
+
+    function goBack() {
+      if (step > 0) { step--; renderNav(); renderPanel(); }
+    }
+
+    function goTo(i) {
+      step = i;
+      renderNav();
+      renderPanel();
+    }
+
+    document.getElementById('close-btn').addEventListener('click', e => {
+      e.preventDefault();
+      history.back();
+    });
+
+
+    /* --------------------------------------------------------
+       BOOT
+    -------------------------------------------------------- */
+    document.getElementById('brand-name').textContent = CONFIG.brand;
+    renderNav();
+    renderPanel();
+  </script>
+
+</body>
+</html>

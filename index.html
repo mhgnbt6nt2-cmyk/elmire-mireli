@@ -533,7 +533,11 @@
 
       // update price text
       const ps = document.querySelector('.price-summary');
-      if (ps) ps.textContent = 'À partir de ' + fmtPrice(calcTotal());
+      if (ps) {
+        const opt2 = getOpt(stepId, optId);
+        const matTag = opt2 && opt2.tag ? `<span class="price-material">${opt2.tag}</span>` : '';
+        ps.innerHTML = 'À partir de ' + fmtPrice(calcTotal()) + matTag;
+      }
 
       // swap image
       const opt = getOpt(stepId, optId);

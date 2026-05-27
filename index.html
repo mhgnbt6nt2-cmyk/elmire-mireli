@@ -432,7 +432,8 @@
       const nav = document.getElementById('steps-nav');
       nav.innerHTML = '';
       CONFIG.steps.forEach((s, i) => {
-        if (i > 0) {
+        if (!s.navLabel) return;
+        if (nav.children.length > 0) {
           const sep = document.createElement('span');
           sep.className   = 'step-sep';
           sep.textContent = '·';

@@ -243,10 +243,10 @@
 
     /* Price summary */
     .price-summary {
-      font-size: 10px;
-      font-weight: 300;
-      letter-spacing: 0.07em;
-      color: var(--gray);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--dark);
       text-align: center;
     }
 
@@ -481,7 +481,7 @@
           <button class="btn-back" onclick="goBack()" ${step === 0 ? 'disabled' : ''}>&#8249;</button>
           <button class="btn-next" onclick="goNext()">${btnLabel}</button>
         </div>
-        <p class="price-summary">Votre sélection : à partir de ${fmtPrice(calcTotal())}</p>`;
+        <p class="price-summary">À partir de ${fmtPrice(calcTotal())}</p>`;
     }
 
     function buildSummary() {
@@ -521,7 +521,7 @@
 
       // update price text
       const ps = document.querySelector('.price-summary');
-      if (ps) ps.textContent = 'Your current selection: from ' + fmtPrice(calcTotal());
+      if (ps) ps.textContent = 'À partir de ' + fmtPrice(calcTotal());
 
       // swap image
       const opt = getOpt(stepId, optId);

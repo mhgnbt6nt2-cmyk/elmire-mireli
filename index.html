@@ -198,6 +198,32 @@
       color: var(--black);
       font-weight: 600;
     }
+    .opt-btn--tagged {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 10px 20px 8px;
+    }
+    .opt-btn__label { display: block; }
+    .opt-btn__price {
+      display: block;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--black);
+      text-transform: none;
+    }
+    .opt-btn__tag {
+      display: block;
+      font-size: 7px;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      color: var(--gray);
+      text-transform: uppercase;
+    }
+    .opt-btn.active .opt-btn__price { color: var(--black); }
+    .opt-btn.active .opt-btn__tag   { color: #777; }
 
     /* Back + Next row */
     .actions {
@@ -354,9 +380,9 @@
           navLabel: '',
           question: 'Choisissez votre version',
           options: [
-            { id: 'essentials',   label: 'Essentials',   sublabel: 'Acier + zircon',              priceAdd: 0,    img: './images/emeraude-eclat-face.png' },
-            { id: 'premium',      label: 'Premium',      sublabel: 'Argent 925 + moissanite',     priceAdd: 421,  img: './images/emeraude-eclat-face.png' },
-            { id: 'fine-jewelry', label: 'Fine Jewelry', sublabel: 'Or 18k + diamant lab',        priceAdd: 1421, img: './images/emeraude-eclat-face.png' },
+            { id: 'essentials',   label: 'Essentials',   sublabel: 'Acier + zircon',              tag: 'Acier',   priceAdd: 0,    img: './images/emeraude-eclat-face.png' },
+            { id: 'premium',      label: 'Premium',      sublabel: 'Argent 925 + moissanite',     tag: 'Argent',  priceAdd: 421,  img: './images/emeraude-eclat-face.png' },
+            { id: 'fine-jewelry', label: 'Fine Jewelry', sublabel: 'Or 18k + diamant lab',        tag: 'Or',      priceAdd: 1421, img: './images/emeraude-eclat-face.png' },
           ]
         },
         {
@@ -466,9 +492,13 @@
 
       const pills = s.options.map(o => {
         const active = sel[s.id] === o.id;
-        return `<button class="opt-btn${active ? ' active' : ''}"
+        const price  = CONFIG.basePrice + o.priceAdd;
+        const tagLine = o.tag
+          ? `<span class="opt-btn__price">${fmtPrice(price)}</span><span class="opt-btn__tag">${o.tag}</span>`
+          : '';
+        return `<button class="opt-btn${active ? ' active' : ''}${o.tag ? ' opt-btn--tagged' : ''}"
                   onclick="pick('${s.id}','${o.id}',this)">
-                  ${o.label}
+                  <span class="opt-btn__label">${o.label}</span>${tagLine}
                 </button>`;
       }).join('');
 

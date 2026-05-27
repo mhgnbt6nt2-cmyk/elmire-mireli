@@ -198,32 +198,6 @@
       color: var(--black);
       font-weight: 600;
     }
-    .opt-btn--tagged {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 10px 20px 8px;
-    }
-    .opt-btn__label { display: block; }
-    .opt-btn__price {
-      display: block;
-      font-size: 8px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: var(--black);
-      text-transform: none;
-    }
-    .opt-btn__tag {
-      display: block;
-      font-size: 7px;
-      font-weight: 400;
-      letter-spacing: 0.12em;
-      color: var(--gray);
-      text-transform: uppercase;
-    }
-    .opt-btn.active .opt-btn__price { color: var(--black); }
-    .opt-btn.active .opt-btn__tag   { color: #777; }
 
     /* Back + Next row */
     .actions {
@@ -274,6 +248,15 @@
       letter-spacing: 0.04em;
       color: var(--dark);
       text-align: center;
+    }
+    .price-material {
+      display: block;
+      font-size: 9px;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gray);
+      margin-top: 3px;
     }
 
     /* ============================================================
@@ -492,15 +475,16 @@
 
       const pills = s.options.map(o => {
         const active = sel[s.id] === o.id;
-        const price  = CONFIG.basePrice + o.priceAdd;
-        const tagLine = o.tag
-          ? `<span class="opt-btn__price">${fmtPrice(price)}</span><span class="opt-btn__tag">${o.tag}</span>`
-          : '';
-        return `<button class="opt-btn${active ? ' active' : ''}${o.tag ? ' opt-btn--tagged' : ''}"
+        return `<button class="opt-btn${active ? ' active' : ''}"
                   onclick="pick('${s.id}','${o.id}',this)">
-                  <span class="opt-btn__label">${o.label}</span>${tagLine}
+                  ${o.label}
                 </button>`;
       }).join('');
+
+      const selectedOpt = getOpt(s.id, sel[s.id]);
+      const matTag = selectedOpt && selectedOpt.tag
+        ? `<span class="price-material">${selectedOpt.tag}</span>`
+        : '';
 
       return `
         <p class="step-label">${s.question}</p>
@@ -509,7 +493,7 @@
           <button class="btn-back" onclick="goBack()" ${step === 0 ? 'disabled' : ''}>&#8249;</button>
           <button class="btn-next" onclick="goNext()">${btnLabel}</button>
         </div>
-        <p class="price-summary">À partir de ${fmtPrice(calcTotal())}</p>`;
+        <p class="price-summary">À partir de ${fmtPrice(calcTotal())}${matTag}</p>`;
     }
 
     function buildSummary() {

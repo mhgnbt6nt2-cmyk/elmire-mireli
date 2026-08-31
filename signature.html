@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Signature — Elmire Mireli</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #f0efed;
+    --white:    #ffffff;
+    --black:    #111111;
+    --gray:     #aaaaaa;
+    --border:   #d8d6d3;
+    --accent:   #1e7a4c;
+    --f-brand:  'Cormorant Garamond', serif;
+    --f-ui:     'Montserrat', sans-serif;
+    --speed:    0.2s;
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--f-ui);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    padding: 0 0 32px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0 8px;
+    width: 100%;
+  }
+
+  .brand {
+    font-family: var(--f-brand);
+    font-style: italic;
+    font-size: 24px;
+    color: var(--black);
+    letter-spacing: 0.01em;
+  }
+
+  main {
+    width: 100%;
+    max-width: 480px;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+
+  .title {
+    font-family: var(--f-brand);
+    font-style: italic;
+    font-size: 26px;
+    color: var(--black);
+    text-align: center;
+    margin: 12px 0 4px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 0.03em;
+    color: #777;
+    text-align: center;
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+
+  /* ============================================================
+     SIGNATURE SQUARE
+  ============================================================ */
+  .pad-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 1 / 1;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.08);
+    touch-action: none;
+    overflow: hidden;
+  }
+
+  #pad {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--f-brand);
+    font-style: italic;
+    font-size: 34px;
+    color: #d4d2ce;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    user-select: none;
+    transition: opacity 0.25s ease;
+  }
+  .placeholder.hidden { opacity: 0; }
+
+  .pad-line {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: 18%;
+    border-bottom: 1px dashed var(--border);
+    pointer-events: none;
+  }
+
+  /* ============================================================
+     ACTIONS
+  ============================================================ */
+  .actions {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .btn {
+    font-family: var(--f-ui);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 13px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--gray);
+    cursor: pointer;
+    transition: border-color var(--speed), color var(--speed), background var(--speed), opacity var(--speed);
+    flex: 1;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { border-color: #999; color: #555; }
+
+  .btn-primary {
+    background: var(--black);
+    border-color: var(--black);
+    color: var(--white);
+  }
+  .btn-primary:hover:not(:disabled) { background: #000; border-color: #000; color: var(--white); }
+  .btn-primary:disabled { opacity: 0.35; cursor: default; }
+
+  .send-block {
+    width: 100%;
+    max-width: 400px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .send-label {
+    font-size: 11px;
+    font-weight: 300;
+    color: #777;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+
+  .btn-send {
+    font-family: var(--f-ui);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 14px 20px;
+    border-radius: 100px;
+    border: 1px solid var(--black);
+    background: var(--white);
+    color: var(--black);
+    cursor: pointer;
+    transition: background var(--speed), color var(--speed);
+    width: 100%;
+  }
+  .btn-send:hover { background: var(--black); color: var(--white); }
+
+  .copy-hint {
+    font-size: 10px;
+    color: var(--gray);
+    margin-top: 10px;
+    min-height: 14px;
+    transition: opacity var(--speed);
+  }
+
+  .status {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background var(--speed);
+  }
+  .status.signed .status-dot { background: var(--accent); }
+  .status.signed { color: var(--accent); }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">Elmire Mireli</div>
+  </header>
+
+  <main>
+    <div class="title">Votre signature</div>
+    <div class="subtitle">Faites glisser votre doigt (ou la souris) dans le carré pour signer, en direct.</div>
+
+    <div class="pad-wrap">
+      <canvas id="pad"></canvas>
+      <div class="pad-line"></div>
+      <div class="placeholder" id="placeholder">Signé ici</div>
+    </div>
+
+    <div class="status" id="status">
+      <span class="status-dot"></span>
+      <span id="statusText">En attente de signature</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="clearBtn">Effacer</button>
+      <button class="btn btn-primary" id="saveBtn" disabled>Enregistrer</button>
+    </div>
+
+    <div class="send-block">
+      <div class="send-label">Ce carré est vide : envoyez-le à quelqu'un pour qu'il le signe en direct sur son téléphone.</div>
+      <button class="btn-send" id="sendBtn">Envoyer par message</button>
+      <div class="copy-hint" id="copyHint"></div>
+    </div>
+  </main>
+
+<script>
+(function () {
+  const canvas = document.getElementById('pad');
+  const ctx = canvas.getContext('2d');
+  const placeholder = document.getElementById('placeholder');
+  const clearBtn = document.getElementById('clearBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const sendBtn = document.getElementById('sendBtn');
+  const copyHint = document.getElementById('copyHint');
+  const statusEl = document.getElementById('status');
+  const statusText = document.getElementById('statusText');
+
+  let drawing = false;
+  let hasSignature = false;
+  let lastX = 0, lastY = 0;
+
+  function sizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#111111';
+  }
+  sizeCanvas();
+  window.addEventListener('resize', () => {
+    if (!hasSignature) sizeCanvas();
+  });
+
+  function pointFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  function markSigned() {
+    if (!hasSignature) {
+      hasSignature = true;
+      placeholder.classList.add('hidden');
+      saveBtn.disabled = false;
+      statusEl.classList.add('signed');
+      statusText.textContent = 'Signature enregistrée';
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    drawing = true;
+    canvas.setPointerCapture(e.pointerId);
+    const p = pointFromEvent(e);
+    lastX = p.x; lastY = p.y;
+    markSigned();
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + 0.01, p.y + 0.01);
+    ctx.stroke();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const p = pointFromEvent(e);
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  });
+
+  function stopDrawing(e) {
+    drawing = false;
+  }
+  canvas.addEventListener('pointerup', stopDrawing);
+  canvas.addEventListener('pointercancel', stopDrawing);
+  canvas.addEventListener('pointerleave', stopDrawing);
+
+  clearBtn.addEventListener('click', () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hasSignature = false;
+    placeholder.classList.remove('hidden');
+    saveBtn.disabled = true;
+    statusEl.classList.remove('signed');
+    statusText.textContent = 'En attente de signature';
+    sizeCanvas();
+  });
+
+  async function getSignatureBlob() {
+    return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  }
+
+  saveBtn.addEventListener('click', async () => {
+    const blob = await getSignatureBlob();
+    if (!blob) return;
+    const file = new File([blob], 'signature.png', { type: 'image/png' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: 'Ma signature',
+          text: 'Voici ma signature.'
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'signature.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+
+  sendBtn.addEventListener('click', async () => {
+    const url = window.location.href;
+    const shareText = "Peux-tu signer ici, s'il te plaît ✍️";
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Signature', text: shareText, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareText + ' ' + url);
+      copyHint.textContent = 'Lien copié — collez-le dans votre message.';
+    } catch (err) {
+      window.location.href = 'sms:?&body=' + encodeURIComponent(shareText + ' ' + url);
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
